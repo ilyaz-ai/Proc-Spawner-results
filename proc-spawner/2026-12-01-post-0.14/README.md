@@ -73,9 +73,9 @@ timeouts; 38,523 + 1,873 + 13 = 40,409.  The base run alone (`runreport.txt`): S
 agree in 2 snippets (`printf -v`), chance 2, messages worded as neither 55.
 
 Against the runs of 2026-11-22 (counted with the same tools: 38,594 alike, 1,802 not as both shells, 13 timeouts):
-72 snippets left the alike ones and 1 joined them.  Of the 72, 71 got stand-ins here (above) and now show how the
-shells pass arguments to programs that were not found before; the 72nd, `NB:1168`, names a file by the clock's
-seconds (chance).  What each count means, and the snippets behind the changes: Proc-Spawner's documents above and its
+72 snippets left the alike ones and 1 joined them.  Of the 72, 70 now show, through the stand-ins (above), how the
+shells pass arguments to programs that were not found before; in `TL:linux/ttyplot.md:12` the stand-in that now
+reads its input shows a race (chance); `NB:1168` names a file by the clock's seconds (chance).  What each count means, and the snippets behind the changes: Proc-Spawner's documents above and its
 `Changes`, under post-0.14.
 
 ## What varies from run to run
