@@ -6,6 +6,10 @@ patches up to 20 (5.3.20), and in the development version (branch `devel`, commi
 5.4-devel).  Two more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
 [`upstream-reports-dash.md`](upstream-reports-dash.md).
 
+**This file has changed since it was sent to the mailing list** (the version sent, of 2026-11-27:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, case 6 added.  What changed, and why:
+["Changes since it was sent"](#changes-since-it-was-sent), at the end.
+
 **Configuration**, as `bashbug` of bash 5.3.20 fills it in on the machine of the runs:
 
 ```
@@ -263,6 +267,19 @@ myname: line 1: nosuchcmd: command not found
 
 bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myname`, not `environment`).  (Snippet:
 `SC:Analytics.hs:prop_checkUnused16b`.)
+
+## Changes since it was sent
+
+The version sent to the mailing list is that of 2026-11-27:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>.  Since then:
+
+- 2026-12-01, case 2 (`shift 3` does not end the shell) corrected.  It quoted POSIX.1-2017 2.8.1 ("Special built-in
+  utility error: shall exit") as the rule bash breaks; but the page of `shift` is more specific and lets a
+  non-interactive shell go on, with a non-zero exit status and a warning, which is what bash does (status 1).  So
+  the case is now only that bash contradicts its own manual ("Bash POSIX Mode", item 24), and its "Intended?" is 60%
+  instead of 15%.
+- 2026-12-01, case 6 added (`${v%word}` with `v` empty does not expand `word`): found in the corpus runs of
+  2026-12-01, after the report was sent; not reported yet.
 
 ## Sources
 

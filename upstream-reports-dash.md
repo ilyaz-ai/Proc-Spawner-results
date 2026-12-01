@@ -6,6 +6,10 @@ Twelve places where dash seems to contradict POSIX, its own manual, or itself.  
 0.5.13.6 fixed a part ("Fixed in dash 0.5.13", at the end).  The bash report is
 [`upstream-reports-bash.md`](upstream-reports-bash.md).
 
+**This file has changed since it was sent to the mailing list** (the version sent, of 2026-11-27:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-dash.md>): a count in case 2 corrected, case 12 added.  What changed, and why:
+["Changes since it was sent"](#changes-since-it-was-sent), at the end.
+
 **Configuration**: dash 0.5.13.6 built on the machine of the runs from <https://git.kernel.org/pub/scm/utils/dash/dash.git>,
 tag `v0.5.13.6`, with `./autogen.sh && ./configure` (CFLAGS `-g -O2`) and gcc 13.3.0 (Ubuntu
 13.3.0-6ubuntu2~24.04.1); Ubuntu 24.04 in a container, x86_64; `uname -a`: `Linux vm 6.18.44-fc-v880 #1 SMP PREEMPT_DYNAMIC @0 x86_64 x86_64 x86_64 GNU/Linux`.
@@ -343,6 +347,17 @@ st=127
 ```
 
 dash 0.5.13.6 prints `ls is /usr/bin/ls` and `st=0`, as bash does.
+
+## Changes since it was sent
+
+The version sent to the mailing list is that of 2026-11-27:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-dash.md>.  Since then:
+
+- 2026-12-01, case 2 (with `HOME` empty, `~` gives no field): the snippets that show it are 66, not 88.  The program
+  that counted them took 22 snippets whose difference lies elsewhere (Proc-Spawner's known issue X87, fixed); each of
+  the 66 was then read one by one.  The case itself is unchanged.
+- 2026-12-01, case 12 added (`${v%word}` with `v` unset does not expand `word`): found in the corpus runs of
+  2026-12-01, after the report was sent; not reported yet.
 
 ## Sources
 
