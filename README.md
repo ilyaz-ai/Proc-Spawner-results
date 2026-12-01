@@ -10,9 +10,9 @@ Comparing dash and bash on these snippets turned up places where one of them see
 manual, or itself.  Each report gives, for every case, a command to paste, what each shell prints, the rule quoted,
 the snippets that showed it, and whether the latest version still has it:
 
-- [`upstream-reports-dash.md`](upstream-reports-dash.md): 11 cases, all still in dash 0.5.13.6, the latest release
+- [`upstream-reports-dash.md`](upstream-reports-dash.md): 12 cases, all still in dash 0.5.13.6, the latest release
   (one of them only in part);
-- [`upstream-reports-bash.md`](upstream-reports-bash.md): 5 cases still in bash 5.3.20, the latest release, and in
+- [`upstream-reports-bash.md`](upstream-reports-bash.md): 6 cases still in bash 5.3.20, the latest release, and in
   its development version, and 2 more fixed in 5.3.
 
 ## What was measured

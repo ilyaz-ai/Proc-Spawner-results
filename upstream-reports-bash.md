@@ -1,7 +1,7 @@
 # Possible bugs of bash 5.3
 
-Five places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
-5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all five are still there in the latest release, bash 5.3 with its
+Six places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
+5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all six are still there in the latest release, bash 5.3 with its
 patches up to 20 (5.3.20), and in the development version (branch `devel`, commit `edeabcf` of 2026-11-17, version
 5.4-devel).  Two more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
 [`upstream-reports-dash.md`](upstream-reports-dash.md).
@@ -62,6 +62,7 @@ links to a section with more detail and the rules quoted in full.
 | [3](#3--ai--with-i-empty-two-messages-and-success) | `bash --posix -c 'i=; echo $(( a[$i] ))'; echo $?` | <code>bash: line 1: a[]: bad array subscript</code><br><code>bash: line 1: a[]: bad array subscript</code><br><code>0</code><br><code>0</code> | <code>dash: 1: arithmetic expression: expecting EOF: " a[] "</code><br><code>2</code> | One error, two messages, and the expansion succeeds | `SC:Analytics.hs:prop_checkArithmeticDeref6` | 25% |
 | [4](#4-a-1-of-an-empty-array-a-message-and-success) | `bash --posix -c 'a=(); echo "[${a[-1]}]"'; echo $?` | <code>bash: line 1: a: bad array subscript</code><br><code>[]</code><br><code>0</code> | <code>dash: 1: Syntax error: "(" unexpected</code><br><code>2</code> | An error message, yet the expansion and the command succeed | `NB:4741` | 70% |
 | [5](#5-set----cannot-restore-the-options) | `bash --posix -c 'set -"$-"; echo after'; echo $?` | <code>bash: line 1: set: -c: invalid option</code><br><code>set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]</code><br><code>2</code> | <code>after</code><br><code>0</code> | Allowed by POSIX 2.5.2, but the common way of saving and restoring the options, `set -"$-"`, fails and ends the shell | `SC:Checks/ShellSupport.hs:prop_checkBashisms89` | 85% |
+| [6](#6-vword-with-v-empty-does-not-expand-word) | `bash --posix -c 'unset v y; : "${v%${y=1}}"; echo "y=${y-unset}"; v=; : "${v%${y=1}}"; echo "y=${y-unset}"'; echo $?` | <code>y=unset</code><br><code>y=unset</code><br><code>0</code> | <code>y=unset</code><br><code>y=1</code><br><code>0</code> | POSIX.1-2024 2.6.2: in `%`, `%%`, `#` and `##` "the word shall be expanded to produce a pattern", whatever the parameter's state; bash skips it when `v` is unset or empty (row 6 was added on 2026-12-01) | `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` | 40% |
 
 ## 1. A fatal error in `-c` ends the shell with status 127
 
@@ -197,6 +198,39 @@ shell"; bash's manual says the same, and neither promises that `set` takes them 
 
 Snippet: `SC:Checks/ShellSupport.hs:prop_checkBashisms89` (`opts=$-; set -"$opts"`).  Intended: 85%.
 
+## 6. `${v%word}` with `v` empty does not expand `word`
+
+```
+$ bash --posix -c 'v=; : "${v%$(echo ran >&2)}"; echo after'
+after
+$ bash --posix -c 'v=abc; : "${v%$(echo ran >&2)}"; echo after'
+ran
+after
+$ bash --posix -c 'v=; : "${v##${y=1}}"; echo "y=${y-unset}"'
+y=unset
+```
+
+The same with `%%`, `#` and `##`, and without `--posix`: when `v` is unset or empty, bash does not expand the word, so
+its command substitutions and assignments do not happen; only when `v` is not empty does it.  dash skips the word only
+when `v` is unset ([its report](upstream-reports-dash.md), section 12).
+
+POSIX.1-2024, XCU 2.6.2 Parameter Expansion: "In addition, a parameter expansion can be modified by using one of the
+following formats.  In each case that a value of word is needed (based on the state of parameter, as described
+below), word shall be subjected to tilde expansion, parameter expansion, command substitution, arithmetic expansion,
+and quote removal.  If word is not needed, it shall not be expanded."  And for each of the four forms, for example:
+"`${parameter%[word]}` Remove Smallest Suffix Pattern.  The word shall be expanded to produce a pattern.  The
+parameter expansion shall then result in parameter, with the smallest portion of the suffix matched by the pattern
+deleted."  Unlike `${parameter:-word}` and the other forms above them, whose descriptions say for which states of
+parameter word is used, these four say that word is expanded, whatever parameter's state.  Only side effects of
+word show the difference (a command substitution, an assignment `${y=...}`, arithmetic `$((i+=1))`); the value of
+the expansion is the same either way.
+
+Snippet: `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` (`echo "${var%%$(x)}"`), whose difference
+showed in the runs of
+[`proc-spawner/2026-12-01-post-0.14/`](https://github.com/ilyaz-ai/Proc-Spawner-results/tree/main/proc-spawner/2026-12-01-post-0.14),
+where the program `x` got a stand-in that logs its calls.  Intended: 40% (a shortcut: from an empty value there is
+nothing to remove).
+
 ## Fixed in bash 5.3
 
 Found with Ubuntu's bash 5.2.21; bash 5.3.20 and 5.4-devel behave as the rules ask.
@@ -230,4 +264,6 @@ bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myn
 - POSIX.1-2017 (The Open Group Base Specifications Issue 7, 2018 edition), read on 2026-11-27 at
   <https://pubs.opengroup.org/onlinepubs/9699919799/>: XCU 2.5.2, 2.8.1, 2.8.2; the utility `sh` (from the Ubuntu
   package manpages-posix 2017a-2).
+- POSIX.1-2024 (Issue 8), at <https://pubs.opengroup.org/onlinepubs/9799919799/>, read on 2026-12-01 from a copy of the
+  page: XCU 2.6.2.
 - bash's manual page and info manual ("Bash POSIX Mode"), from the Ubuntu package bash 5.2.21-2ubuntu4.

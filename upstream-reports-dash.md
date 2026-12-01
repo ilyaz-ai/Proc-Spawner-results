@@ -1,7 +1,7 @@
 # Possible bugs of dash 0.5.13
 
-Eleven places where dash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's dash
-0.5.12 (package 0.5.12-6ubuntu5, Ubuntu 24.04), and all eleven are still there in the latest release, dash 0.5.13.6
+Twelve places where dash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's dash
+0.5.12 (package 0.5.12-6ubuntu5, Ubuntu 24.04), and all twelve are still there in the latest release, dash 0.5.13.6
 (the tag `v0.5.13.6`, which is also the head of the branch `master`, commit `0a896bf` of 2026-11-11).  In one of them
 0.5.13.6 fixed a part ("Fixed in dash 0.5.13", at the end).  The bash report is
 [`upstream-reports-bash.md`](upstream-reports-bash.md).
@@ -51,6 +51,7 @@ with more detail and the rules quoted in full.
 | [9](#9-a-message-is-written-in-three-pieces) | `strace -e trace=write -o t dash -c nosuchA 2>/dev/null; grep -c '^write(2' t` | <code>3</code> | <code>1</code> | One message, three writes (prefix, text, newline), so two commands of a pipeline that fail together can mix their messages; the section shows it. No rule; output quality | `TL:linux/gcrane-completion.md:21`, `TL:linux/abbr.md:21` | 75% |
 | [10](#10-a-non-executable-file-on-path-permission-denied-with-status-127) | `mkdir -p p; echo 'echo hi' > p/foo; chmod 644 p/foo; dash -c 'PATH=$PWD/p; foo'; echo $?` | <code>dash: 1: foo: Permission denied</code><br><code>127</code> | <code>bash: line 1: DIR/p/foo: Permission denied</code><br><code>126</code> | 127 is right (XBD 8.3: PATH finds only executable files); the message is that of 126 | `PB:README.md:1630`, `PB:README.md:1636`, `PB:README.md:1672`, `PB:README.md:1682` | 80% |
 | [11](#11-type-writes-not-found-to-standard-output) | `dash -c 'type nosuchcmd' 2>/dev/null; echo $?` | <code>nosuchcmd: not found</code><br><code>127</code> | <code>1</code> | Allowed: POSIX `type` leaves the output's form open, and dash's manual lists "not found" as a result | `NB:5652` | 90% |
+| [12](#12-vword-with-v-unset-does-not-expand-word) | `dash -c 'unset v y; : "${v%${y=1}}"; echo "y=${y-unset}"; v=; : "${v%${y=1}}"; echo "y=${y-unset}"'; echo $?` | <code>y=unset</code><br><code>y=1</code><br><code>0</code> | <code>y=unset</code><br><code>y=unset</code><br><code>0</code> | POSIX.1-2024 2.6.2: in `%`, `%%`, `#` and `##` "the word shall be expanded to produce a pattern", whatever the parameter's state; dash skips it when `v` is unset (row 12 was added on 2026-12-01) | `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` | 35% |
 
 ## 1. A quote right after `${` is not a quote
 
@@ -296,6 +297,39 @@ information about each operand in an unspecified format."  dash's manual: "Possi
 alias, shell builtin, command, tracked alias and not found."  Listed because a script that captures `$(type -p x)`
 gets the text: `NB:5652` (`file $(readlink -f $(type -p rename))`).  Intended: 90%.
 
+## 12. `${v%word}` with `v` unset does not expand `word`
+
+```
+$ dash -c 'unset v; : "${v%$(echo ran >&2)}"; echo after'
+after
+$ dash -c 'v=; : "${v%$(echo ran >&2)}"; echo after'
+ran
+after
+$ dash -c 'unset v y; : "${v##${y=1}}"; echo "y=${y-unset}"'
+y=unset
+```
+
+The same with `%%`, `#` and `##`: when `v` is unset, dash does not expand the word, so its command substitutions and
+assignments do not happen; when `v` is set, also to the empty string, it does.  bash skips the word when `v` is unset
+or empty ([its report](upstream-reports-bash.md), section 6).
+
+POSIX.1-2024, XCU 2.6.2 Parameter Expansion: "In addition, a parameter expansion can be modified by using one of the
+following formats.  In each case that a value of word is needed (based on the state of parameter, as described
+below), word shall be subjected to tilde expansion, parameter expansion, command substitution, arithmetic expansion,
+and quote removal.  If word is not needed, it shall not be expanded."  And for each of the four forms, for example:
+"`${parameter%[word]}` Remove Smallest Suffix Pattern.  The word shall be expanded to produce a pattern.  The
+parameter expansion shall then result in parameter, with the smallest portion of the suffix matched by the pattern
+deleted."  Unlike `${parameter:-word}` and the other forms above them, whose descriptions say for which states of
+parameter word is used, these four say that word is expanded, whatever parameter's state.  Only side effects of
+word show the difference (a command substitution, an assignment `${y=...}`, arithmetic `$((i+=1))`); the value of
+the expansion is the same either way.
+
+Snippet: `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` (`echo "${var%%$(x)}"`), whose difference
+showed in the runs of
+[`proc-spawner/2026-12-01-post-0.14/`](https://github.com/ilyaz-ai/Proc-Spawner-results/tree/main/proc-spawner/2026-12-01-post-0.14),
+where the program `x` got a stand-in that logs its calls.  Intended: 35% (a shortcut: with the parameter unset there
+is nothing to remove).
+
 ## Fixed in dash 0.5.13
 
 **`type` discards a first `--`.**  dash 0.5.12:
@@ -315,5 +349,6 @@ dash 0.5.13.6 prints `ls is /usr/bin/ls` and `st=0`, as bash does.
 - POSIX.1-2017 (The Open Group Base Specifications Issue 7, 2018 edition), read on 2026-11-27 at
   <https://pubs.opengroup.org/onlinepubs/9699919799/>: XCU 1.4, 2.3, 2.6.1, 2.6.2, 2.8.1, 2.9.1.1, 2.14; XBD 8.3; the
   utilities `cd`, `kill`, `type`, `alias`, `test`, `dot` (from the Ubuntu package manpages-posix 2017a-2).
-- POSIX.1-2024 (Issue 8), read the same day at <https://pubs.opengroup.org/onlinepubs/9799919799/>: XCU 2.6.1, `test`.
+- POSIX.1-2024 (Issue 8), read the same day at <https://pubs.opengroup.org/onlinepubs/9799919799/>: XCU 2.6.1, `test`;
+  XCU 2.6.2 read on 2026-12-01 from a copy of the same page.
 - dash's manual page, from the Ubuntu package dash 0.5.12-6ubuntu5.
