@@ -69,7 +69,10 @@ collections.
 
 The match over every environment (`match.txt`): 38,523 snippets alike in every environment; 1,873 where ShellSpawn
 is not as both shells (legalized by rulings 1,716, awaiting decision A12 67, chance 47, not legalized 43); 13
-timeouts; 38,523 + 1,873 + 13 = 40,409.  The base run alone (`runreport.txt`): ShellSpawn differs where dash and bash
+timeouts; 38,523 + 1,873 + 13 = 40,409.  Counted again from these runs with Proc-Spawner's list of known differences
+as it stood after them (`large-subset-match-known.tsv`: three lines added from reading these runs, and the row of A12
+narrowed to a bare `~`): legalized 1,717, awaiting A12 66, chance 47, not legalized 43, 2 of them open items of
+Proc-Spawner's TODO; Proc-Spawner's records and documents give these.  The base run alone (`runreport.txt`): ShellSpawn differs where dash and bash
 agree in 2 snippets (`printf -v`), chance 2, messages worded as neither 55.
 
 Against the runs of 2026-11-22 (counted with the same tools: 38,594 alike, 1,802 not as both shells, 13 timeouts):
