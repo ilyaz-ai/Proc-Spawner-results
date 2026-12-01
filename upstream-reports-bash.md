@@ -58,7 +58,7 @@ links to a section with more detail and the rules quoted in full.
 | # | Run this, in an empty directory | bash prints | dash prints | Why it looks wrong | Snippets | Intended? |
 |---|---|---|---|---|---|---|
 | [1](#1-a-fatal-error-in--c-ends-the-shell-with-status-127) | `bash --posix -c 'echo ${x?}; echo after'; echo $?; echo 'echo ${x?}; echo after' > s.sh; bash --posix s.sh; echo $?` | <code>bash: line 1: x: parameter not set</code><br><code>127</code><br><code>s.sh: line 1: x: parameter not set</code><br><code>1</code> | <code>dash: 1: x: parameter not set</code><br><code>2</code><br><code>s.sh: 1: x: parameter not set</code><br><code>2</code> | POSIX 2.8.2: a command that fails in expansion has status 1 to 125; 127 means "not found". The same text in a file gives 1 | 16 in all, among them `NB:4769`, `SC:Analytics.hs:prop_checkUnassignedReferences35`, `SC:Checks/Commands.hs:prop_checkExportedExpansions4` | 10% |
-| [2](#2-shift-3-does-not-end-the-shell) | `bash --posix -c 'shift 3; echo after'; echo $?` | <code>bash: line 1: shift: 3: shift count out of range</code><br><code>after</code><br><code>0</code> | <code>dash: 1: shift: can't shift that many</code><br><code>2</code> | bash's manual, POSIX mode item 24, and POSIX 2.8.1: a special builtin's error ends a non-interactive shell (`export`'s error does since 5.3) | probes `shiftover`, `exportbad`; `NB:9215`, `SC:Checks/Commands.hs:prop_checkExportedExpansions2` | 15% |
+| [2](#2-shift-3-does-not-end-the-shell) | `bash --posix -c 'shift 3; echo after'; echo $?` | <code>bash: line 1: shift: 3: shift count out of range</code><br><code>after</code><br><code>0</code> | <code>dash: 1: shift: can't shift that many</code><br><code>2</code> | bash's manual, POSIX mode item 24: a special builtin's error ends a non-interactive shell (`export`'s error does since 5.3). POSIX's own page of `shift` allows going on with a non-zero status, as bash does (corrected 2026-12-01) | probes `shiftover`, `exportbad`; `NB:9215`, `SC:Checks/Commands.hs:prop_checkExportedExpansions2` | 60% |
 | [3](#3--ai--with-i-empty-two-messages-and-success) | `bash --posix -c 'i=; echo $(( a[$i] ))'; echo $?` | <code>bash: line 1: a[]: bad array subscript</code><br><code>bash: line 1: a[]: bad array subscript</code><br><code>0</code><br><code>0</code> | <code>dash: 1: arithmetic expression: expecting EOF: " a[] "</code><br><code>2</code> | One error, two messages, and the expansion succeeds | `SC:Analytics.hs:prop_checkArithmeticDeref6` | 25% |
 | [4](#4-a-1-of-an-empty-array-a-message-and-success) | `bash --posix -c 'a=(); echo "[${a[-1]}]"'; echo $?` | <code>bash: line 1: a: bad array subscript</code><br><code>[]</code><br><code>0</code> | <code>dash: 1: Syntax error: "(" unexpected</code><br><code>2</code> | An error message, yet the expansion and the command succeed | `NB:4741` | 70% |
 | [5](#5-set----cannot-restore-the-options) | `bash --posix -c 'set -"$-"; echo after'; echo $?` | <code>bash: line 1: set: -c: invalid option</code><br><code>set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]</code><br><code>2</code> | <code>after</code><br><code>0</code> | Allowed by POSIX 2.5.2, but the common way of saving and restoring the options, `set -"$-"`, fails and ends the shell | `SC:Checks/ShellSupport.hs:prop_checkBashisms89` | 85% |
@@ -138,11 +138,16 @@ ends the shell in both.  (The error of `export`, another special builtin, ends t
 bash 5.3", at the end.)
 
 bash's manual, "Bash POSIX Mode", item 24: "If a POSIX special builtin returns an error status, a non-interactive
-shell exits."  POSIX.1-2017, 2.8.1 Consequences of Shell Errors, for a non-interactive shell: "Special built-in utility
-error: shall exit."
+shell exits."  POSIX itself allows what bash does here.  2.8.1 Consequences of Shell Errors says, for a
+non-interactive shell, "Special built-in utility error: shall exit", but the page of `shift` is more specific
+(POSIX.1-2024, `shift`, EXIT STATUS): "If the n operand is invalid or is greater than "$#", this may be treated as an
+error and a non-interactive shell may exit; if the shell does not exit in this case, a non-zero exit status shall be
+returned and a warning message shall be written to standard error."  bash does the latter (status 1, and the
+message), so this case is only that bash contradicts its own manual, and that it treats `shift` unlike `set` and,
+since 5.3, `export`.
 
 Seen first in a probe run in both shells, the first command above.  The corpus snippets with such an error end at it,
-so they show the message but not whether the shell goes on: `NB:9215` (`shift [n]`).  Intended: 15%.
+so they show the message but not whether the shell goes on: `NB:9215` (`shift [n]`).  Intended: 60% (allowed by POSIX).
 
 ## 3. `$(( a[$i] ))` with `i` empty: two messages, and success
 
@@ -265,5 +270,5 @@ bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myn
   <https://pubs.opengroup.org/onlinepubs/9699919799/>: XCU 2.5.2, 2.8.1, 2.8.2; the utility `sh` (from the Ubuntu
   package manpages-posix 2017a-2).
 - POSIX.1-2024 (Issue 8), at <https://pubs.opengroup.org/onlinepubs/9799919799/>, read on 2026-12-01 from a copy of the
-  page: XCU 2.6.2.
+  page: XCU 2.6.2, `shift`.
 - bash's manual page and info manual ("Bash POSIX Mode"), from the Ubuntu package bash 5.2.21-2ubuntu4.
