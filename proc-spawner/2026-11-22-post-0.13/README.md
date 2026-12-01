@@ -75,7 +75,8 @@ with Proc-Spawner's `make corpus-rereport` (commit `b0f34de`): 10 came out byte 
 ## The counts, in short
 
 The match over every environment: 38,594 snippets alike in every environment; 1,802 where ShellSpawn is not as both
-shells (legalized by rulings 1,633, awaiting decision A12 88, chance 43, not legalized 38); 13 timeouts;
+shells (legalized by rulings 1,633, awaiting decision A12 88, chance 43, not legalized 38; counted by the match of
+that day: with its fault X87 fixed, found 2026-12-01, 1,653, 66, 43 and 40); 13 timeouts;
 38,594 + 1,802 + 13 = 40,409 (`match.txt`).  The base run alone: ShellSpawn differs where dash and bash agree in 2
 snippets (`printf -v`), known chance 1, messages worded as neither 55 (`runreport.txt`).  What each count means, and
 every change against 2026-11-17 traced snippet by snippet: Proc-Spawner's documents above and its `Changes`, under
