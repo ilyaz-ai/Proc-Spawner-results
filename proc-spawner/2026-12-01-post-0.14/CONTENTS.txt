@@ -1,0 +1,27 @@
+all.log                       48K  2026-12-01 16:24
+blocks.jsonl                 5.9M  2026-12-01 10:01
+builtins.jsonl                36M  2026-12-01 13:50
+builtins.txt                 4.6K  2026-12-01 13:50
+drops.tsv                    168K  2026-12-01 10:00
+endmodes/                    1.3M  2026-12-01 16:07  122 files
+env/                          67M  2026-12-01 14:33  130 files
+heartbeat.txt                 23K  2026-12-01 16:24
+large-scan.jsonl             6.9M  2026-12-01 10:00
+levels.tsv                   3.3M  2026-12-01 10:01
+levels.txt                   6.7K  2026-12-01 10:01
+match/                       6.0M  2026-12-01 16:18  220 files
+match-raw.txt                 11K  2026-12-01 16:21
+match.txt                    9.9K  2026-12-01 16:20
+parse.txt                    4.4K  2026-12-01 10:01
+q/                            33M  2026-12-01 12:09  8 files
+races/                       241K  2026-12-01 15:49  645 files
+run/                          80M  2026-12-01 11:36  8 files
+run.sh                        542  2026-12-01 16:24
+runreport-x.txt              4.0K  2026-12-01 12:13
+runreport.txt                3.3K  2026-12-01 12:11
+samples.jsonl                4.9M  2026-12-01 09:59
+samples.tsv                  1.6M  2026-12-01 10:01
+step2/                        37M  2026-12-01 14:55  258 files
+step3/                        38M  2026-12-01 15:43  287 files
+step3-affects-shell/          18M  2026-12-01 15:43  286 files
+threeway.txt                  859  2026-12-01 12:14
