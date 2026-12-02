@@ -96,7 +96,8 @@ where dash and bash agree in 14 snippets (12 `cd` with an empty operand, now an 
 messages worded as neither 60.
 
 Against the runs of 2026-12-01 on `main` (38,523 alike, 1,873 not as both shells: legalized 1,719, awaiting A12 66,
-chance 47, not legalized 41; 13 timeouts), snippet by snippet, both counted with the remade tools and lists:
+chance 47, not legalized 41; 13 timeouts: `main`'s record, counted with `main`'s list of known differences), snippet by
+snippet, from the two records `large-subset-match.tsv`:
 
 - **The 56 newly accepted**: 24 alike; 31 legalized: 26 by rulings D7, as bash (25: `$'...'`, `read -d`, `;&`, `cd -e`,
   which dash 0.5.12 lacks; and `NB:6670`, `time cut -f50000000 -d$'\n' …`, with A5 for `time`), 2 by
@@ -147,7 +148,7 @@ prop_checkRedirectToSame2`, which are chance here too.  The races step ran nothi
 - Its reports in `corpus-work/` had the same lines as that session's, in another order where lines tie (Perl's hash
   order) in `builtins.txt`, `runreport-x.txt` and three of `env/cmp-*.txt`; `blocks.jsonl` (no record reads it) differs
   in its order and in 9 texts that show the address of a Perl reference (`ARRAY(0x…)`, a fault of
-  `large-subset-blocks.pl`); `builtins.jsonl` by the redaction above.
+  `large-subset-blocks.pl`, Proc-Spawner's known issue X106); `builtins.jsonl` by the redaction above.
 - `SHA256SUMS` holds the archive's SHA-256.
 
 ## Using it
