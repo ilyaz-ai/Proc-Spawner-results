@@ -25,7 +25,9 @@ ending ([`large-subset-match.tsv`](https://github.com/ilyaz-ai/Proc-Spawner/blob
 in `tables/after-s1-portablegit/`; the files of those names directly in `tables/` and in `tables/after-s2-rerun/` are
 earlier forms of it (below).  `regroup.pl` reads that list from Proc-Spawner (the file whose SHA-256 begins `a3dcb83b`,
 on its `main` on 2026-11-22): the 58 snippets it takes from it are those whose column `why` in `rows-WAY.tsv` says
-"project: chance" (45) or "project: never ends" (13).
+"project: chance" (45) or "project: never ends" (13).  The tool was corrected on 2026-12-03 (it counted snippets of
+that list the Windows runs never had); no table here changes: ["Changes since it was stored"](#changes-since-it-was-stored), at
+the end.
 Proc-Spawner's [`doc/pspawn-shell-windows.md`](https://github.com/ilyaz-ai/Proc-Spawner/blob/main/doc/pspawn-shell-windows.md#my-the-large-subset-under-wine),
 "The large subset under Wine", explains each row.
 
@@ -430,3 +432,14 @@ Footnote.  A first comparison (2026-11-18) used Linux runs made in the Windows r
 times fixed, as on Windows then.  That compares Proc::ShellSpawn on Windows with a Linux run limited in the same way,
 not with the base run.  Its records and tables are kept in `superseded.tar.xz`: they show what Proc::ShellSpawn gives
 on Linux in that limited environment, which `large-subset-runcompare.pl -env mtime -base /runcompare` makes.
+
+## Changes since it was stored
+
+- 2026-12-03, `tools/regroup.pl`: it takes only the snippets the Windows runs had, those of `tables/chance-WAY.tsv`
+  (which lists every snippet compared).  Until then it put every snippet that Proc-Spawner's list
+  (`large-subset-match.tsv`) names chance or never ending into row L, and took it out of "same", also a snippet the
+  Windows runs never had; the totals still checked.  Found on 2026-12-02, when Proc-Spawner's record of this table was
+  regrouped with the list of its branch `posix-first`, whose parser accepts `NB:6110` (chance there): no Windows run
+  had it, and L came out one too high, "same" one too low (Proc-Spawner's known issue X105).  The tables here are as
+  they were: every snippet in row L of the stored `rows-WAY.tsv` is one the Windows runs had, so the corrected tool,
+  given the same list, makes them again unchanged.  `SHA256SUMS` has the new checksums of the tool and of this file.
