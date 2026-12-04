@@ -50,8 +50,8 @@ latest releases, built from source), and printed what is shown (`$` starts a com
 of that whole command line).  bash 5.4-devel printed the same, and so did Ubuntu's bash 5.2.21 and dash 0.5.12, apart
 from the wording of one message in section 1.  All use `bash --posix`, except where `bash` alone is shown.  The
 rules are quoted from the texts listed under "Sources".  Case 7 and the third case under "Fixed in bash 5.3" were run
-on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, and with
-Ubuntu's bash 5.2.21 and dash 0.5.12 (dash 0.5.13.6 was not built that day, so row 7's dash column is of 0.5.12).
+on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, with dash
+0.5.13.6 built again from its tag `v0.5.13.6`, and with Ubuntu's bash 5.2.21 and dash 0.5.12.
 
 **Intended?** is an estimate of the probability that the behaviour is deliberate, or allowed by the standard: a
 judgement from the wording of the standard and of the manual, and from whether bash behaves the same way elsewhere.  It
@@ -60,7 +60,7 @@ is not a measurement.
 How to use the table: copy a row's command as one line and run it in bash, in a new empty directory (row 1 writes the file
 `s.sh` there).  The column "bash prints" is what that command printed on 2026-11-27 with bash 5.3.20 and dash 0.5.13.6
 found first on `PATH` (their directory before `/usr/bin`); the column "dash prints" is what the same command printed with every `bash --posix` replaced by
-`dash`.  (Row 7 was run on 2026-12-04, its dash column with Ubuntu's dash 0.5.12.)  bash 5.4-devel, and Ubuntu's bash 5.2.21 and dash 0.5.12, printed the same in every row.  The output columns show standard output and standard error together (as with `2>&1`), one output line per line.  Each `echo $?` prints the exit status of the command just before it.  The number of each row
+`dash`.  (Row 7 was run on 2026-12-04; in it Ubuntu's dash 0.5.12 prints 3 where dash 0.5.13.6 prints 2: section 7.)  bash 5.4-devel, and Ubuntu's bash 5.2.21 and dash 0.5.12, printed the same in every row.  The output columns show standard output and standard error together (as with `2>&1`), one output line per line.  Each `echo $?` prints the exit status of the command just before it.  The number of each row
 links to a section with more detail and the rules quoted in full.
 
 | # | Run this, in an empty directory | bash prints | dash prints | Why it looks wrong | Snippets | Intended? |
@@ -71,7 +71,7 @@ links to a section with more detail and the rules quoted in full.
 | [4](#4-a-1-of-an-empty-array-a-message-and-success) | `bash --posix -c 'a=(); echo "[${a[-1]}]"'; echo $?` | <code>bash: line 1: a: bad array subscript</code><br><code>[]</code><br><code>0</code> | <code>dash: 1: Syntax error: "(" unexpected</code><br><code>2</code> | An error message, yet the expansion and the command succeed | `NB:4741` | 70% |
 | [5](#5-set----cannot-restore-the-options) | `bash --posix -c 'set -"$-"; echo after'; echo $?` | <code>bash: line 1: set: -c: invalid option</code><br><code>set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]</code><br><code>2</code> | <code>after</code><br><code>0</code> | Allowed by POSIX 2.5.2, but the common way of saving and restoring the options, `set -"$-"`, fails and ends the shell | `SC:Checks/ShellSupport.hs:prop_checkBashisms89` | 85% |
 | [6](#6-vword-with-v-empty-does-not-expand-word) | `bash --posix -c 'unset v y; : "${v%${y=1}}"; echo "y=${y-unset}"; v=; : "${v%${y=1}}"; echo "y=${y-unset}"'; echo $?` | <code>y=unset</code><br><code>y=unset</code><br><code>0</code> | <code>y=unset</code><br><code>y=1</code><br><code>0</code> | POSIX.1-2024 2.6.2: in `%`, `%%`, `#` and `##` "the word shall be expanded to produce a pattern", whatever the parameter's state; bash skips it when `v` is unset or empty (row 6 was added on 2026-12-01) | `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` | 40% |
-| [7](#7-an-ifs-character-of-more-than-one-byte-next-to-a-blank-is-taken-apart) | `LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a $e b"; set -- $x; echo $#; IFS=": "; x="a : b"; set -- $x; echo $#'; echo $?` | <code>3</code><br><code>2</code><br><code>0</code> | <code>3</code><br><code>2</code><br><code>0</code><br>(dash goes by bytes in every locale: the two bytes of `é` are two delimiters) | In a UTF-8 locale `$e` is `é`, one character of two bytes. POSIX 2.6.5: an `IFS` character that is not white space, with the `IFS` white space next to it, is one delimiter, so `a é b` has 2 fields, as `a : b` has. bash makes 3; elsewhere it takes `é` as one character (section 7) (row 7 was added on 2026-12-04) | none: test strings, not corpus snippets | 5% |
+| [7](#7-an-ifs-character-of-more-than-one-byte-next-to-a-blank-is-taken-apart) | `LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a $e b"; set -- $x; echo $#; IFS=": "; x="a : b"; set -- $x; echo $#'; echo $?` | <code>3</code><br><code>2</code><br><code>0</code> | <code>2</code><br><code>2</code><br><code>0</code><br>(dash 0.5.13.6 takes `é` as one character; Ubuntu's dash 0.5.12 goes by bytes and prints 3 first) | In a UTF-8 locale `$e` is `é`, one character of two bytes. POSIX 2.6.5: an `IFS` character that is not white space, with the `IFS` white space next to it, is one delimiter, so `a é b` has 2 fields, as `a : b` has. bash makes 3; elsewhere it takes `é` as one character (section 7) (row 7 was added on 2026-12-04) | none: test strings, not corpus snippets | 5% |
 
 ## 1. A fatal error in `-c` ends the shell with status 127
 
@@ -276,8 +276,9 @@ in place of `é`, the second command, there are 2 fields).  In `read` the second
 `b`: a byte that is no character.  It happens only when a blank of `IFS` comes just before the `é`: with no blank
 before it (third command) the result is right, and with `é` alone in `IFS` (fourth command) two `é` in a row give one
 empty field, where taking `é` as two bytes would give three.  So bash does know `é` as one character.  Without
-`--posix` the same.  dash prints 3 and 2 for the table's command too, for another reason: it goes by bytes in every
-locale, so there `é` is two delimiters.
+`--posix` the same.  dash 0.5.13.6 does all of this right: it prints 2 and 2 for the table's command, and `<x> <y>` for the
+`read` command above.  (Ubuntu's dash 0.5.12 goes by bytes in every locale: there `é` is two delimiters, and the
+table's command prints 3 and 2.)
 
 Where, in bash's source (`subst.c` of bash 5.3.20, commit `9c46586`; the same lines are in `devel`, commit `edeabcf`):
 `list_string`, which splits fields, and `get_word_from_string`, which `read` uses.  Both step over the separator that
@@ -351,6 +352,9 @@ The version sent to the mailing list is that of 2026-11-27:
   case under "Fixed in bash 5.3" (`read`: a backslash before such a character protected one byte of it).  Both were
   found on 2026-12-04, with test strings rather than corpus snippets, and run that day with Ubuntu's bash 5.2.21 and
   with bash 5.3.20 and 5.4-devel built again from the commits named at the top; not reported yet.
+- 2026-12-04, later that day, case 7: what it said of dash was true of Ubuntu's dash 0.5.12 only.  dash 0.5.13.6,
+  built since, takes a character of more than one byte as one character and does the case right; the table row and
+  the section now say so.
 
 ## Sources
 
