@@ -1,13 +1,13 @@
 # Possible bugs of bash 5.3
 
-Six places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
-5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all six are still there in the latest release, bash 5.3 with its
+Seven places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
+5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all seven are still there in the latest release, bash 5.3 with its
 patches up to 20 (5.3.20), and in the development version (branch `devel`, commit `edeabcf` of 2026-11-17, version
-5.4-devel).  Two more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
+5.4-devel).  Three more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
 [`upstream-reports-dash.md`](upstream-reports-dash.md).
 
 **This file has changed since it was sent to the mailing list** (the version sent, of 2026-11-27:
-<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, case 6 added.  What changed, and why:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, cases 6 and 7 added, a third case under "Fixed in bash 5.3".  What changed, and why:
 ["Changes since it was sent"](#changes-since-it-was-sent), at the end.
 
 **Configuration**, as `bashbug` of bash 5.3.20 fills it in on the machine of the runs:
@@ -35,7 +35,9 @@ on Ubuntu 24.04 in a container; 5.4-devel the same way from the branch `devel`.
 from public collections, were run in bash in its POSIX mode (`bash --posix -c TEXT`), in dash 0.5.12 (`dash -c TEXT`)
 and in the module, each in a fresh directory, as an unprivileged user, for at most 5 seconds, and the results compared.
 The runs are in this repository, <https://github.com/ilyaz-ai/Proc-Spawner-results>.  Every place where bash and dash
-differed was read, and the cases below are the ones a dialect difference does not explain.  A snippet's ID names its
+differed was read, and the cases below are the ones a dialect difference does not explain.  (Case 7, and the third
+case under "Fixed in bash 5.3", came another way: from test strings with which the module's handling of characters of
+more than one byte was compared with bash; they have no snippets.)  A snippet's ID names its
 collection (`NB:` NL2Bash, `SC:` ShellCheck's test cases) and where in it the snippet is (an item's number or a
 test's name); its text is in the file `samples.jsonl`
 of the collections
@@ -47,7 +49,9 @@ and
 latest releases, built from source), and printed what is shown (`$` starts a command; `[status N]` is the exit status
 of that whole command line).  bash 5.4-devel printed the same, and so did Ubuntu's bash 5.2.21 and dash 0.5.12, apart
 from the wording of one message in section 1.  All use `bash --posix`, except where `bash` alone is shown.  The
-rules are quoted from the texts listed under "Sources".
+rules are quoted from the texts listed under "Sources".  Case 7 and the third case under "Fixed in bash 5.3" were run
+on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, and with
+Ubuntu's bash 5.2.21 and dash 0.5.12 (dash 0.5.13.6 was not built that day, so row 7's dash column is of 0.5.12).
 
 **Intended?** is an estimate of the probability that the behaviour is deliberate, or allowed by the standard: a
 judgement from the wording of the standard and of the manual, and from whether bash behaves the same way elsewhere.  It
@@ -56,7 +60,7 @@ is not a measurement.
 How to use the table: copy a row's command as one line and run it in bash, in a new empty directory (row 1 writes the file
 `s.sh` there).  The column "bash prints" is what that command printed on 2026-11-27 with bash 5.3.20 and dash 0.5.13.6
 found first on `PATH` (their directory before `/usr/bin`); the column "dash prints" is what the same command printed with every `bash --posix` replaced by
-`dash`.  bash 5.4-devel, and Ubuntu's bash 5.2.21 and dash 0.5.12, printed the same in every row.  The output columns show standard output and standard error together (as with `2>&1`), one output line per line.  Each `echo $?` prints the exit status of the command just before it.  The number of each row
+`dash`.  (Row 7 was run on 2026-12-04, its dash column with Ubuntu's dash 0.5.12.)  bash 5.4-devel, and Ubuntu's bash 5.2.21 and dash 0.5.12, printed the same in every row.  The output columns show standard output and standard error together (as with `2>&1`), one output line per line.  Each `echo $?` prints the exit status of the command just before it.  The number of each row
 links to a section with more detail and the rules quoted in full.
 
 | # | Run this, in an empty directory | bash prints | dash prints | Why it looks wrong | Snippets | Intended? |
@@ -67,6 +71,7 @@ links to a section with more detail and the rules quoted in full.
 | [4](#4-a-1-of-an-empty-array-a-message-and-success) | `bash --posix -c 'a=(); echo "[${a[-1]}]"'; echo $?` | <code>bash: line 1: a: bad array subscript</code><br><code>[]</code><br><code>0</code> | <code>dash: 1: Syntax error: "(" unexpected</code><br><code>2</code> | An error message, yet the expansion and the command succeed | `NB:4741` | 70% |
 | [5](#5-set----cannot-restore-the-options) | `bash --posix -c 'set -"$-"; echo after'; echo $?` | <code>bash: line 1: set: -c: invalid option</code><br><code>set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]</code><br><code>2</code> | <code>after</code><br><code>0</code> | Allowed by POSIX 2.5.2, but the common way of saving and restoring the options, `set -"$-"`, fails and ends the shell | `SC:Checks/ShellSupport.hs:prop_checkBashisms89` | 85% |
 | [6](#6-vword-with-v-empty-does-not-expand-word) | `bash --posix -c 'unset v y; : "${v%${y=1}}"; echo "y=${y-unset}"; v=; : "${v%${y=1}}"; echo "y=${y-unset}"'; echo $?` | <code>y=unset</code><br><code>y=unset</code><br><code>0</code> | <code>y=unset</code><br><code>y=1</code><br><code>0</code> | POSIX.1-2024 2.6.2: in `%`, `%%`, `#` and `##` "the word shall be expanded to produce a pattern", whatever the parameter's state; bash skips it when `v` is unset or empty (row 6 was added on 2026-12-01) | `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` | 40% |
+| [7](#7-an-ifs-character-of-more-than-one-byte-next-to-a-blank-is-taken-apart) | `LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a $e b"; set -- $x; echo $#; IFS=": "; x="a : b"; set -- $x; echo $#'; echo $?` | <code>3</code><br><code>2</code><br><code>0</code> | <code>3</code><br><code>2</code><br><code>0</code><br>(dash goes by bytes in every locale: the two bytes of `é` are two delimiters) | In a UTF-8 locale `$e` is `é`, one character of two bytes. POSIX 2.6.5: an `IFS` character that is not white space, with the `IFS` white space next to it, is one delimiter, so `a é b` has 2 fields, as `a : b` has. bash makes 3; elsewhere it takes `é` as one character (section 7) (row 7 was added on 2026-12-04) | none: test strings, not corpus snippets | 5% |
 
 ## 1. A fatal error in `-c` ends the shell with status 127
 
@@ -240,6 +245,56 @@ showed in the runs of
 where the program `x` got a stand-in that logs its calls.  Intended: 40% (a shortcut: from an empty value there is
 nothing to remove).
 
+## 7. An `IFS` character of more than one byte next to a blank is taken apart
+
+In a UTF-8 locale.  `e` is set to `é`, one character of two bytes (octal 303 251), with `printf`, so that the commands
+can be pasted whatever the terminal's character set.
+
+```
+$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a $e b"; set -- $x; echo "$#: <$1> <$2> <$3>"'
+3: <a> <> <b>
+$ LC_ALL=C.UTF-8 bash --posix -c 'IFS=": "; x="a : b"; set -- $x; echo "$#: <$1> <$2> <$3>"'
+2: <a> <b> <>
+$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a$e b"; set -- $x; echo "$#: <$1> <$2> <$3>"'
+2: <a> <b> <>
+$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e"; x="a$e${e}b"; set -- $x; echo "$#: <$1> <$2> <$3>"'
+3: <a> <> <b>
+```
+
+`read` splits its line the same way (`od -c` shows the bytes: 251 alone is the second byte of `é`):
+
+```
+$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); printf "x $e y\n" | { IFS="$e " read a b; echo "<$a> <$b>" | od -An -c; }'
+   <   x   >       < 251       y   >  \n
+$ LC_ALL=C.UTF-8 bash --posix -c 'printf "x : y\n" | { IFS=": " read a b; echo "<$a> <$b>"; }'
+<x> <y>
+```
+
+With `IFS` holding `é` and a space, `a é b` has one delimiter between `a` and `b`: the `é` together with the spaces
+around it.  bash makes two delimiters of it, so an empty field appears between `a` and `b` (first command; with `:`
+in place of `é`, the second command, there are 2 fields).  In `read` the second byte of `é` is left at the start of
+`b`: a byte that is no character.  It happens only when a blank of `IFS` comes just before the `é`: with no blank
+before it (third command) the result is right, and with `é` alone in `IFS` (fourth command) two `é` in a row give one
+empty field, where taking `é` as two bytes would give three.  So bash does know `é` as one character.  Without
+`--posix` the same.  dash prints 3 and 2 for the table's command too, for another reason: it goes by bytes in every
+locale, so there `é` is two delimiters.
+
+Where, in bash's source (`subst.c` of bash 5.3.20, commit `9c46586`; the same lines are in `devel`, commit `edeabcf`):
+`list_string`, which splits fields, and `get_word_from_string`, which `read` uses.  Both step over the separator that
+ends a word with `ADVANCE_CHAR`, one character.  But when that separator was `IFS` white space and an `IFS` character
+that is not white space follows, they step over it with `sindex++`, one byte (lines 3243 to 3245 and 3347 to 3349).
+The comment at that place cites the rule: "An IFS character that is not IFS white space, along with any adjacent IFS
+white space, shall delimit a field."
+
+POSIX.1-2017, 2.6.5 Field Splitting: "The shell shall treat each character of the IFS as a delimiter and use the
+delimiters as field terminators"; and, in its item 3, an `IFS` character that is not `IFS` white space, "along with
+any adjacent IFS white space, shall delimit a field."  POSIX.1-2024 words the section as an algorithm, with the same
+result; its delimiter is "A byte sequence in the input which resulted from an expansion and which forms an IFS
+character that is not IFS white space", so a character of several bytes is one delimiter.
+
+Snippets: none.  It was found on 2026-12-04 with test strings, while the module's own handling of characters of more
+than one byte was compared with bash.  Intended: 5%.
+
 ## Fixed in bash 5.3
 
 Found with Ubuntu's bash 5.2.21; bash 5.3.20 and 5.4-devel behave as the rules ask.
@@ -268,6 +323,18 @@ myname: line 1: nosuchcmd: command not found
 bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myname`, not `environment`).  (Snippet:
 `SC:Analytics.hs:prop_checkUnused16b`.)
 
+**`read`: a backslash before a character of more than one byte protects the whole character.**  bash 5.2.21, in a
+UTF-8 locale (`e` is `é`, as in section 7; `read` gets the line `x\éyéz`):
+
+```
+$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); printf "x\\\\${e}y${e}z\n" | { IFS="$e" read a b; echo "<$a> <$b>" | od -An -c; }'
+   <   x 303   >       <   y 303 251   z   >  \n
+```
+
+The backslash protected the first byte of `é` only, and the line was split at the second.  bash 5.3.20 prints
+`<   x 303 251   y   >       <   z   >`: `a` is `xéy` and `b` is `z`.  (No corpus snippet: found on 2026-12-04 with
+the test strings of section 7.)
+
 ## Changes since it was sent
 
 The version sent to the mailing list is that of 2026-11-27:
@@ -280,6 +347,10 @@ The version sent to the mailing list is that of 2026-11-27:
   instead of 15%.
 - 2026-12-01, case 6 added (`${v%word}` with `v` empty does not expand `word`): found in the corpus runs of
   2026-12-01, after the report was sent; not reported yet.
+- 2026-12-04, case 7 added (an `IFS` character of more than one byte next to a blank is taken apart), and a third
+  case under "Fixed in bash 5.3" (`read`: a backslash before such a character protected one byte of it).  Both were
+  found on 2026-12-04, with test strings rather than corpus snippets, and run that day with Ubuntu's bash 5.2.21 and
+  with bash 5.3.20 and 5.4-devel built again from the commits named at the top; not reported yet.
 
 ## Sources
 
@@ -288,4 +359,6 @@ The version sent to the mailing list is that of 2026-11-27:
   package manpages-posix 2017a-2).
 - POSIX.1-2024 (Issue 8), at <https://pubs.opengroup.org/onlinepubs/9799919799/>, read on 2026-12-01 from a copy of the
   page: XCU 2.6.2, `shift`.
+- For case 7, XCU 2.6.5 of both editions, read on 2026-12-04 at the two addresses above; and bash's source, the file
+  `subst.c` of the commits `9c46586` (5.3.20) and `edeabcf` (`devel`) of <https://git.savannah.gnu.org/git/bash.git>.
 - bash's manual page and info manual ("Bash POSIX Mode"), from the Ubuntu package bash 5.2.21-2ubuntu4.

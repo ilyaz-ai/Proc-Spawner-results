@@ -12,8 +12,8 @@ the snippets that showed it, and whether the latest version still has it:
 
 - [`upstream-reports-dash.md`](upstream-reports-dash.md): 12 cases, all still in dash 0.5.13.6, the latest release
   (one of them only in part);
-- [`upstream-reports-bash.md`](upstream-reports-bash.md): 6 cases still in bash 5.3.20, the latest release, and in
-  its development version, and 2 more fixed in 5.3.
+- [`upstream-reports-bash.md`](upstream-reports-bash.md): 7 cases still in bash 5.3.20, the latest release, and in
+  its development version, and 3 more fixed in 5.3.
 
 ## What was measured
 
