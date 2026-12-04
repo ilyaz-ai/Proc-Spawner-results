@@ -3,11 +3,11 @@
 Seven places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
 5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all seven are still there in the latest release, bash 5.3 with its
 patches up to 20 (5.3.20), and in the development version (branch `devel`, commit `edeabcf` of 2026-11-17, version
-5.4-devel).  Three more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
+5.4-devel).  Two more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
 [`upstream-reports-dash.md`](upstream-reports-dash.md).
 
 **This file has changed since it was sent to the mailing list** (the version sent, of 2026-11-27:
-<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, cases 6 and 7 added, a third case under "Fixed in bash 5.3".  What changed, and why:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, cases 6 and 7 added.  What changed, and why:
 ["Changes since it was sent"](#changes-since-it-was-sent), at the end.
 
 **Configuration**, as `bashbug` of bash 5.3.20 fills it in on the machine of the runs:
@@ -35,9 +35,8 @@ on Ubuntu 24.04 in a container; 5.4-devel the same way from the branch `devel`.
 from public collections, were run in bash in its POSIX mode (`bash --posix -c TEXT`), in dash 0.5.12 (`dash -c TEXT`)
 and in the module, each in a fresh directory, as an unprivileged user, for at most 5 seconds, and the results compared.
 The runs are in this repository, <https://github.com/ilyaz-ai/Proc-Spawner-results>.  Every place where bash and dash
-differed was read, and the cases below are the ones a dialect difference does not explain.  (Case 7, and the third
-case under "Fixed in bash 5.3", came another way: from test strings with which the module's handling of characters of
-more than one byte was compared with bash; they have no snippets.)  A snippet's ID names its
+differed was read, and the cases below are the ones a dialect difference does not explain.  (Case 7 came another way: from test strings with which the module's handling of characters of
+more than one byte was compared with bash; it has no snippets.)  A snippet's ID names its
 collection (`NB:` NL2Bash, `SC:` ShellCheck's test cases) and where in it the snippet is (an item's number or a
 test's name); its text is in the file `samples.jsonl`
 of the collections
@@ -49,8 +48,7 @@ and
 latest releases, built from source), and printed what is shown (`$` starts a command; `[status N]` is the exit status
 of that whole command line).  bash 5.4-devel printed the same, and so did Ubuntu's bash 5.2.21 and dash 0.5.12, apart
 from the wording of one message in section 1.  All use `bash --posix`, except where `bash` alone is shown.  The
-rules are quoted from the texts listed under "Sources".  Case 7 and the third case under "Fixed in bash 5.3" were run
-on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, with dash
+rules are quoted from the texts listed under "Sources".  Case 7 was run on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, with dash
 0.5.13.6 built again from its tag `v0.5.13.6`, and with Ubuntu's bash 5.2.21 and dash 0.5.12.
 
 **Intended?** is an estimate of the probability that the behaviour is deliberate, or allowed by the standard: a
@@ -324,18 +322,6 @@ myname: line 1: nosuchcmd: command not found
 bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myname`, not `environment`).  (Snippet:
 `SC:Analytics.hs:prop_checkUnused16b`.)
 
-**`read`: a backslash before a character of more than one byte protects the whole character.**  bash 5.2.21, in a
-UTF-8 locale (`e` is `é`, as in section 7; `read` gets the line `x\éyéz`):
-
-```
-$ LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); printf "x\\\\${e}y${e}z\n" | { IFS="$e" read a b; echo "<$a> <$b>" | od -An -c; }'
-   <   x 303   >       <   y 303 251   z   >  \n
-```
-
-The backslash protected the first byte of `é` only, and the line was split at the second.  bash 5.3.20 prints
-`<   x 303 251   y   >       <   z   >`: `a` is `xéy` and `b` is `z`.  (No corpus snippet: found on 2026-12-04 with
-the test strings of section 7.)
-
 ## Changes since it was sent
 
 The version sent to the mailing list is that of 2026-11-27:
@@ -348,10 +334,11 @@ The version sent to the mailing list is that of 2026-11-27:
   instead of 15%.
 - 2026-12-01, case 6 added (`${v%word}` with `v` empty does not expand `word`): found in the corpus runs of
   2026-12-01, after the report was sent; not reported yet.
-- 2026-12-04, case 7 added (an `IFS` character of more than one byte next to a blank is taken apart), and a third
-  case under "Fixed in bash 5.3" (`read`: a backslash before such a character protected one byte of it).  Both were
-  found on 2026-12-04, with test strings rather than corpus snippets, and run that day with Ubuntu's bash 5.2.21 and
-  with bash 5.3.20 and 5.4-devel built again from the commits named at the top; not reported yet.
+- 2026-12-04, case 7 added (an `IFS` character of more than one byte next to a blank is taken apart).  It was found
+  on 2026-12-04, with test strings rather than corpus snippets, and run that day with Ubuntu's bash 5.2.21 and with
+  bash 5.3.20 and 5.4-devel built again from the commits named at the top; not reported yet.  (A third case under
+  "Fixed in bash 5.3", added the same day, was taken out again that day: what is added now is only what the
+  development version still has.)
 - 2026-12-04, later that day, case 7: what it said of dash was true of Ubuntu's dash 0.5.12 only.  dash 0.5.13.6,
   built since, takes a character of more than one byte as one character and does the case right; the table row and
   the section now say so.
