@@ -1,13 +1,13 @@
 # Possible bugs of bash 5.3
 
-Seven places where bash seems to contradict POSIX, its own manual, or itself.  They were found with Ubuntu's bash
-5.2.21 (package 5.2.21-2ubuntu4, Ubuntu 24.04), and all seven are still there in the latest release, bash 5.3 with its
-patches up to 20 (5.3.20), and in the development version (branch `devel`, commit `edeabcf` of 2026-11-17, version
-5.4-devel).  Two more cases were fixed in 5.3 ("Fixed in bash 5.3", at the end).  The dash report is
+Thirteen places where bash seems to contradict POSIX, its own manual, or itself.  All thirteen are in the latest
+release, bash 5.3 with its patches up to 20 (5.3.20), and in the development version (branch `devel`, commit `edeabcf`
+of 2026-11-17, version 5.4-devel).  All but case 11 are also in Ubuntu's bash 5.2.21 (package 5.2.21-2ubuntu4, Ubuntu
+24.04), with which the first seven were found.  The dash report is
 [`upstream-reports-dash.md`](upstream-reports-dash.md).
 
 **This file has changed since it was sent to the mailing list** (the version sent, of 2026-11-27:
-<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>): case 2 corrected, cases 6 and 7 added.  What changed, and why:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610876525ef743f52e2fc9c1054e0e8be1ca/upstream-reports-bash.md>): case 2 corrected, cases 6 to 13 added, the section "Fixed in bash 5.3" removed.  What changed, and why:
 ["Changes since it was sent"](#changes-since-it-was-sent), at the end.
 
 **Configuration**, as `bashbug` of bash 5.3.20 fills it in on the machine of the runs:
@@ -36,7 +36,7 @@ from public collections, were run in bash in its POSIX mode (`bash --posix -c TE
 and in the module, each in a fresh directory, as an unprivileged user, for at most 5 seconds, and the results compared.
 The runs are in this repository, <https://github.com/ilyaz-ai/Proc-Spawner-results>.  Every place where bash and dash
 differed was read, and the cases below are the ones a dialect difference does not explain.  (Case 7 came another way: from test strings with which the module's handling of characters of
-more than one byte was compared with bash; it has no snippets.)  A snippet's ID names its
+more than one byte was compared with bash; it has no snippets.  Cases 8 to 13 came from the module's tests of what POSIX.1-2024 asks: 242 strings of shell text, each with the result the standard gives.  On 2026-12-04 these were run through bash and dash, every string in which a shell differed was read, and for each kind of difference that the standard's text decides a short command was written for this report; these cases have no snippets either.)  A snippet's ID names its
 collection (`NB:` NL2Bash, `SC:` ShellCheck's test cases) and where in it the snippet is (an item's number or a
 test's name); its text is in the file `samples.jsonl`
 of the collections
@@ -48,15 +48,13 @@ and
 latest releases, built from source), and printed what is shown (`$` starts a command; `[status N]` is the exit status
 of that whole command line).  bash 5.4-devel printed the same, and so did Ubuntu's bash 5.2.21 and dash 0.5.12, apart
 from the wording of one message in section 1.  All use `bash --posix`, except where `bash` alone is shown.  The
-rules are quoted from the texts listed under "Sources".  Case 7 was run on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, with dash
-0.5.13.6 built again from its tag `v0.5.13.6`, and with Ubuntu's bash 5.2.21 and dash 0.5.12.
+rules are quoted from the texts listed under "Sources".  Case 7 was run on 2026-12-04 instead: with bash 5.3.20 and 5.4-devel built again from the same two commits, the same way, with dash 0.5.13.6 built again from its tag `v0.5.13.6`, and with Ubuntu's bash 5.2.21 and dash 0.5.12.  Cases 8 to 13 were run on 2026-12-05, with the same builds; bash 5.4-devel and Ubuntu's bash 5.2.21 printed the same as bash 5.3.20, apart from case 11 (5.2.21 does it right) and the spacing of one line in case 13, and Ubuntu's dash 0.5.12 the same as dash 0.5.13.6.
 
 **Intended?** is an estimate of the probability that the behaviour is deliberate, or allowed by the standard: a
 judgement from the wording of the standard and of the manual, and from whether bash behaves the same way elsewhere.  It
 is not a measurement.
 
-How to use the table: copy a row's command as one line and run it in bash, in a new empty directory (row 1 writes the file
-`s.sh` there).  The column "bash prints" is what that command printed on 2026-11-27 with bash 5.3.20 and dash 0.5.13.6
+How to use the table: copy a row's command as one line and run it in bash, in a new empty directory (row 1 writes the file `s.sh` there, row 10 the directory `d`; `DIR` in an output stands for that directory).  The column "bash prints" is what that command printed on 2026-11-27 with bash 5.3.20 and dash 0.5.13.6
 found first on `PATH` (their directory before `/usr/bin`); the column "dash prints" is what the same command printed with every `bash --posix` replaced by
 `dash`.  (Row 7 was run on 2026-12-04; in it Ubuntu's dash 0.5.12 prints 3 where dash 0.5.13.6 prints 2: section 7.)  bash 5.4-devel, and Ubuntu's bash 5.2.21 and dash 0.5.12, printed the same in every row.  The output columns show standard output and standard error together (as with `2>&1`), one output line per line.  Each `echo $?` prints the exit status of the command just before it.  The number of each row
 links to a section with more detail and the rules quoted in full.
@@ -70,6 +68,12 @@ links to a section with more detail and the rules quoted in full.
 | [5](#5-set----cannot-restore-the-options) | `bash --posix -c 'set -"$-"; echo after'; echo $?` | <code>bash: line 1: set: -c: invalid option</code><br><code>set: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]</code><br><code>2</code> | <code>after</code><br><code>0</code> | Allowed by POSIX 2.5.2, but the common way of saving and restoring the options, `set -"$-"`, fails and ends the shell | `SC:Checks/ShellSupport.hs:prop_checkBashisms89` | 85% |
 | [6](#6-vword-with-v-empty-does-not-expand-word) | `bash --posix -c 'unset v y; : "${v%${y=1}}"; echo "y=${y-unset}"; v=; : "${v%${y=1}}"; echo "y=${y-unset}"'; echo $?` | <code>y=unset</code><br><code>y=unset</code><br><code>0</code> | <code>y=unset</code><br><code>y=1</code><br><code>0</code> | POSIX.1-2024 2.6.2: in `%`, `%%`, `#` and `##` "the word shall be expanded to produce a pattern", whatever the parameter's state; bash skips it when `v` is unset or empty (row 6 was added on 2026-12-01) | `SC:Analytics.hs:prop_checkUnquotedParameterExpansionPattern2` | 40% |
 | [7](#7-an-ifs-character-of-more-than-one-byte-next-to-a-blank-is-taken-apart) | `LC_ALL=C.UTF-8 bash --posix -c 'e=$(printf "\303\251"); IFS="$e "; x="a $e b"; set -- $x; echo $#; IFS=": "; x="a : b"; set -- $x; echo $#'; echo $?` | <code>3</code><br><code>2</code><br><code>0</code> | <code>2</code><br><code>2</code><br><code>0</code><br>(dash 0.5.13.6 takes `é` as one character; Ubuntu's dash 0.5.12 goes by bytes and prints 3 first) | In a UTF-8 locale `$e` is `é`, one character of two bytes. POSIX 2.6.5: an `IFS` character that is not white space, with the `IFS` white space next to it, is one delimiter, so `a é b` has 2 fields, as `a : b` has. bash makes 3; elsewhere it takes `é` as one character (section 7) (row 7 was added on 2026-12-04) | none: test strings, not corpus snippets | 5% |
+| [8](#8-an-expansion-error-in-the-here-document-of-a-program-does-not-end-the-shell) | `bash --posix -c "$(printf 'set -u\ncat <<E\n$x\nE\necho after\n')"; echo $?` | <code>bash: line 2: x: unbound variable</code><br><code>after</code><br><code>0</code> | <code>dash: 2: x: parameter not set</code><br><code>after</code><br><code>0</code> | POSIX 2.8.1: an expansion error ends a non-interactive shell; with a built-in (`read`) in place of `cat` the same error does end bash (but see the section: the table's rows for redirection errors) (row 8 was added on 2026-12-05) | none: a test of the module | 40% |
+| [9](#9-the-errors-of-break-0-and-of--given-a-directory-do-not-end-the-shell) | `bash --posix -c 'for i in 1; do break 0; echo in; done; echo after'; echo $?` | <code>bash: line 1: break: 0: loop count out of range</code><br><code>after</code><br><code>0</code> | <code>dash: 1: break: Illegal number: 0</code><br><code>2</code> | POSIX 2.8.1 and bash's manual, POSIX mode item 24: a special built-in's error ends a non-interactive shell. Unlike `shift` (case 2), the pages of `break` and `.` give no leave to go on (row 9 was added on 2026-12-05) | none: a test of the module | 30% |
+| [10](#10-a-file-on-path-that-is-not-executable-gives-status-126) | `mkdir d; : > d/prog; bash --posix -c 'PATH=$PWD/d:$PATH; prog; echo "st=$?"'; echo $?` | <code>bash: line 1: DIR/d/prog: Permission denied</code><br><code>st=126</code><br><code>0</code> | <code>dash: 1: prog: Permission denied</code><br><code>st=127</code><br><code>0</code> | XBD 8.3: `PATH` finds only executable files, and POSIX 2.9.1.4: "If the search is unsuccessful, the command shall fail with an exit status of 127" (row 10 was added on 2026-12-05) | none: a test of the module | 90% |
+| [11](#11-test--t-abc-is-an-error-since-53) | `bash --posix -c 'test -t abc; echo "st=$?"'; echo $?` | <code>bash: line 1: test: abc: integer expected</code><br><code>st=2</code><br><code>0</code> | <code>dash: 1: test: Illegal number: abc</code><br><code>st=2</code><br><code>0</code> | POSIX `test -t`: "False if file_descriptor is not a valid file descriptor number": status 1 and no message, which is what bash 5.2.21 gives (row 11 was added on 2026-12-05) | none: a test of the module | 40% |
+| [12](#12-getopts-with-optind-read-only-writes-a-message-and-reports-success) | `bash --posix -c 'readonly OPTIND; getopts ab o -a; echo "st=$? o=$o"'; echo $?` | <code>bash: line 1: OPTIND: readonly variable</code><br><code>st=0 o=a</code><br><code>0</code> | <code>dash: 1: getopts: OPTIND: is read only</code><br><code>st=2 o=</code><br><code>0</code> | POSIX.1-2024 `getopts`: an error in setting `OPTIND`, `OPTARG` or the named variable "shall result in a return value greater than one" (row 12 was added on 2026-12-05) | none: a test of the module | 35% |
+| [13](#13-wait--gives-0-after-jobs-has-reported-the-job-as-done) | `bash --posix -c 'sleep 0 & sleep 0.5; jobs; wait $!; echo "st=$?"'; echo $?` | <code>[1]+  Done                       sleep 0</code><br><code>st=0</code><br><code>0</code> | <code>[1] + Done                       </code><br><code>st=127</code><br><code>0</code> | POSIX `jobs`: when it reports a job's end, "the shell shall remove ... the associated process ID from the list of those known", and `wait` for an unknown process ID gives 127 (row 13 was added on 2026-12-05) | none: a test of the module | 45% |
 
 ## 1. A fatal error in `-c` ends the shell with status 127
 
@@ -141,8 +145,7 @@ bash: line 1: set: nosuch: invalid option name
 ```
 
 `shift` is a special builtin, as `set` is; the error of `set` ends the shell, the error of `shift` does not.  dash
-ends the shell in both.  (The error of `export`, another special builtin, ends the shell since bash 5.3: "Fixed in
-bash 5.3", at the end.)
+ends the shell in both.  (The error of `export`, another special builtin, ends the shell since bash 5.3.)
 
 bash's manual, "Bash POSIX Mode", item 24: "If a POSIX special builtin returns an error status, a non-interactive
 shell exits."  POSIX itself allows what bash does here.  2.8.1 Consequences of Shell Errors says, for a
@@ -294,38 +297,153 @@ character that is not IFS white space", so a character of several bytes is one d
 Snippets: none.  It was found on 2026-12-04 with test strings, while the module's own handling of characters of more
 than one byte was compared with bash.  Intended: 5%.
 
-## Fixed in bash 5.3
-
-Found with Ubuntu's bash 5.2.21; bash 5.3.20 and 5.4-devel behave as the rules ask.
-
-**The error of `export` ends the shell.**  bash 5.2.21:
+## 8. An expansion error in the here-document of a program does not end the shell
 
 ```
-$ bash --posix -c 'n=1x; export "$n=2"; echo after'
-bash: line 1: export: `1x=2': not a valid identifier
+$ bash --posix -c 'set -u; cat <<E
+$x
+E
+echo after'
+bash: line 1: x: unbound variable
 after
 [status 0]
-```
-
-bash 5.3.20 prints the message and ends with status 1, without `after`.  (Snippet:
-`SC:Checks/Commands.hs:prop_checkExportedExpansions2`, `export "$foo"`.)
-
-**Errors inside a function of a `-c` string are labelled with `$0`.**  bash 5.2.21:
-
-```
-$ bash --posix -c 'f(){ nosuchcmd; }; f; nosuchcmd' myname
-environment: line 1: nosuchcmd: command not found
-myname: line 1: nosuchcmd: command not found
+$ bash --posix -c 'set -u; read v <<E
+$x
+E
+echo after'
+bash: line 1: x: unbound variable
 [status 127]
 ```
 
-bash 5.3.20 prints `myname: line 1:` both times (and `${BASH_SOURCE[0]}` is `myname`, not `environment`).  (Snippet:
-`SC:Analytics.hs:prop_checkUnused16b`.)
+The shell expands `$x` in the text of a here-document; `x` is not set, under `set -u`.  When the here-document feeds a
+program (`cat`), bash writes the message and goes on.  When it feeds a built-in (`read`), the same error ends the
+shell (with 127: case 1).  One error, two outcomes.  dash goes on in both ([its report](upstream-reports-dash.md),
+case 14).
+
+POSIX 2.8.1 Consequences of Shell Errors, the table, in both editions: "Expansion error": a non-interactive shell
+"shall exit".  A second reading is possible: a here-document is a redirection, and the same table says "shall not
+exit" for a "Redirection error with other utilities (not special built-ins)", which `cat` and `read` both are.  By the
+first reading bash is wrong for `cat`, by the second for `read`.
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 40%.
+
+## 9. The errors of `break 0` and of `.` given a directory do not end the shell
+
+```
+$ bash --posix -c 'for i in 1; do break 0; echo in; done; echo after'
+bash: line 1: break: 0: loop count out of range
+after
+[status 0]
+$ mkdir d
+[status 0]
+$ bash --posix -c '. ./d; echo "after $?"'
+bash: line 1: .: ./d: is a directory
+after 1
+[status 0]
+$ bash --posix -c '. ./nope; echo "after $?"'
+bash: line 1: ./nope: No such file or directory
+[status 1]
+```
+
+`break` and `.` are special built-ins.  `break 0` is an error (the number must be 1 or more), and so, by this reading,
+is a directory given to `.`: it has no commands to read, and bash itself reports it.  In both, bash writes a message
+and goes on (`break 0` still leaves the loop, so `in` is not printed).  For a file that does not exist (the last
+command) bash does end the shell.  dash ends the shell at `break 0`, with status 2.
+
+POSIX 2.8.1, the table, in both editions: "Special built-in utility error": a non-interactive shell "shall exit".
+`break`, EXIT STATUS: ">0 The n value was not an unsigned decimal integer greater than or equal to 1."  bash's manual,
+"Bash POSIX Mode", item 24: "If a POSIX special builtin returns an error status, a non-interactive shell exits."  This
+is the family of case 2; there the page of `shift` lets the shell go on, and the pages of `break` and `.` have no such
+sentence.
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 30%.
+
+## 10. A file on `PATH` that is not executable gives status 126
+
+```
+$ mkdir d; : > d/prog
+[status 0]
+$ bash --posix -c 'PATH=$PWD/d:$PATH; prog; echo "st=$?"'
+bash: line 1: DIR/d/prog: Permission denied
+st=126
+[status 0]
+```
+
+The only file named `prog` in the directories of `PATH` has no permission to execute (`DIR` stands for the directory
+the commands ran in).  126 is the status of a command that was found and could not be run, 127 that of a command that
+was not found.  dash returns 127 here, with the message "Permission denied" ([its report](upstream-reports-dash.md),
+case 10).
+
+POSIX.1-2024, XBD 8.3, `PATH`: the directories are searched "until an executable file with appropriate execution
+permissions is found."  XCU 2.9.1.4 (2.9.1.1 in POSIX.1-2017): "If the search is unsuccessful, the command shall fail
+with an exit status of 127".  bash has done this for a long time, and its status tells that the file exists and cannot
+be run: very likely deliberate.
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 90%.
+
+## 11. `test -t abc` is an error since 5.3
+
+```
+$ bash --posix -c 'test -t abc; echo "st=$?"'
+bash: line 1: test: abc: integer expected
+st=2
+[status 0]
+```
+
+`test -t N` asks whether file descriptor number N is a terminal.  Given what is no number, bash 5.3.20 and 5.4-devel
+write a message and return 2, the status of an error.  Ubuntu's bash 5.2.21 prints only `st=1`, "false", which is what
+the standard asks.  dash returns 2 as well ([its report](upstream-reports-dash.md), case 20).
+
+POSIX `test`, `-t file_descriptor`, in both editions: "True if file descriptor number file_descriptor is open and is
+associated with a terminal. False if file_descriptor is not a valid file descriptor number, or if file descriptor
+number file_descriptor is not open, or if it is open but is not associated with a terminal."
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 40%.
+
+## 12. `getopts` with `OPTIND` read-only writes a message and reports success
+
+```
+$ bash --posix -c 'readonly OPTIND; getopts ab o -a; echo "st=$? o=$o"'
+bash: line 1: OPTIND: readonly variable
+st=0 o=a
+[status 0]
+```
+
+`getopts` keeps its place in the variable `OPTIND`, which is read-only here, so it cannot set it.  bash writes a
+message, and `getopts` still returns 0.  In dash `getopts` returns 2, and the script prints `st=2 o=`.
+
+POSIX.1-2024, `getopts`: "An error in setting any of these variables (such as if name has previously been marked
+readonly) shall be considered an error of getopts processing, and shall result in a return value greater than one."
+("These variables" are `OPTIND`, `OPTARG` and the variable named in the command.)
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 35%.
+
+## 13. `wait $!` gives 0 after `jobs` has reported the job as done
+
+```
+$ bash --posix -c 'sleep 0 & sleep 0.5; jobs; wait $!; echo "st=$?"'
+[1]+  Done                       sleep 0
+st=0
+[status 0]
+```
+
+A background command ends; `jobs` reports it as done (the first line; bash 5.2.21 puts fewer spaces into it); then the
+script waits for its process ID.  After the report the shell should not know the process any more, and `wait` should
+give 127.  bash gives 0.  dash gives 127.
+
+POSIX `jobs`, in both editions: "When jobs reports the termination status of a job, the shell shall remove the job
+from the background jobs list and the associated process ID from the list of those "known in the current shell
+execution environment"".  `wait`: "If one or more pid operands are specified that represent unknown process IDs, wait
+shall treat them as if they were known process IDs that exited with exit status 127."  That the command is a job here,
+in a shell without job control: POSIX.1-2024 2.9.3.1: "If job control is disabled, the AND-OR list may become a
+non-job-control background job, in which case a job number shall be assigned to it"; bash assigns one (the `[1]`).
+
+Snippets: none (the command comes from the module's own tests; see "Where they come from").  Intended: 45%.
 
 ## Changes since it was sent
 
 The version sent to the mailing list is that of 2026-11-27:
-<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610/upstream-reports-bash.md>.  Since then:
+<https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610876525ef743f52e2fc9c1054e0e8be1ca/upstream-reports-bash.md>.  Since then:
 
 - 2026-12-01, case 2 (`shift 3` does not end the shell) corrected.  It quoted POSIX.1-2017 2.8.1 ("Special built-in
   utility error: shall exit") as the rule bash breaks; but the page of `shift` is more specific and lets a
@@ -342,6 +460,14 @@ The version sent to the mailing list is that of 2026-11-27:
 - 2026-12-04, later that day, case 7: what it said of dash was true of Ubuntu's dash 0.5.12 only.  dash 0.5.13.6,
   built since, takes a character of more than one byte as one character and does the case right; the table row and
   the section now say so.
+- 2026-12-05, the section "Fixed in bash 5.3" removed, with its two entries (the error of `export` ends the shell;
+  errors inside a function of a `-c` string are labelled with `$0`: both wrong in bash 5.2.21, right since 5.3).  The
+  report now holds only what the development version of bash still has.  The section as it was sent:
+  <https://github.com/ilyaz-ai/Proc-Spawner-results/blob/f6b8610876525ef743f52e2fc9c1054e0e8be1ca/upstream-reports-bash.md#fixed-in-bash-53>;
+  the last version of this file that had it:
+  <https://github.com/ilyaz-ai/Proc-Spawner-results/blob/95a4a7b469464316ed28a68c34fadbce49ed836d/upstream-reports-bash.md#fixed-in-bash-53>.
+- 2026-12-05, cases 8 to 13 added: found on 2026-12-04 with the module's tests of what POSIX.1-2024 asks ("Where they
+  come from"); not reported yet.
 
 ## Sources
 
@@ -352,4 +478,7 @@ The version sent to the mailing list is that of 2026-11-27:
   page: XCU 2.6.2, `shift`.
 - For case 7, XCU 2.6.5 of both editions, read on 2026-12-04 at the two addresses above; and bash's source, the file
   `subst.c` of the commits `9c46586` (5.3.20) and `edeabcf` (`devel`) of <https://git.savannah.gnu.org/git/bash.git>.
+- For cases 8 to 13: POSIX.1-2024, read on 2026-12-04 at the address above: XCU 2.8.1, 2.9.1.4, 2.9.3.1, 2.15
+  (`break`, `dot`), the utilities `getopts`, `jobs`, `test`, `wait`; XBD 8.3.  POSIX.1-2017, read the same day, where a
+  case says "in both editions".
 - bash's manual page and info manual ("Bash POSIX Mode"), from the Ubuntu package bash 5.2.21-2ubuntu4.
