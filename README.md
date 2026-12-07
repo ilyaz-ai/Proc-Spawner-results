@@ -49,6 +49,7 @@ Proc-Spawner's `make corpus-all` makes the runs and the reports, without the sou
 
 | Collection | What |
 |---|---|
+| [`proc-spawner/2026-12-07-post-0.14-parts/`](proc-spawner/2026-12-07-post-0.14-parts/) | **The newest runs of `main`**, after D7 and the runner's X79 and X86 were merged (40,465 snippets), made in 70 parts on 8 machines at once; Proc-Spawner's documents are not yet made from them |
 | [`proc-spawner/2026-12-02-posix-first/`](proc-spawner/2026-12-02-posix-first/) | **The current one of Proc-Spawner's branch `posix-first`** (decision D7, POSIX.1-2024 first): the same with that branch's code, whose parser accepts 56 more snippets (40,465); the records behind that branch's documents |
 | [`proc-spawner/2026-12-01-post-0.14/`](proc-spawner/2026-12-01-post-0.14/) | **The current one of `main`**: every snippet the large parser of post-0.14 accepts (40,409), in dash, bash and ShellSpawn, in every environment, each program a snippet calls being a recorder or a stand-in; the records behind the distribution's documents |
 | [`proc-spawner/2026-11-22-post-0.13/`](proc-spawner/2026-11-22-post-0.13/) | The same with the code of post-0.13, and without stand-ins: a program not on the runner's list was not found; the records behind the distribution's documents from 2026-11-22 to 2026-12-01 |

@@ -1,0 +1,62 @@
+.c-builtins                       0  2026-12-07 07:30
+.c-calls                          0  2026-12-07 07:30
+.c-db-match                       0  2026-12-07 07:30
+.c-db-step3                       0  2026-12-07 07:30
+.c-db-step3c                      0  2026-12-07 07:30
+.c-end                            0  2026-12-07 07:04
+.c-env                            0  2026-12-07 07:23
+.c-env-dev                        0  2026-12-07 07:23
+.c-env-fail                       0  2026-12-07 07:23
+.c-env-mtime                      0  2026-12-07 07:23
+.c-env-noproc                     0  2026-12-07 07:23
+.c-env-output                     0  2026-12-07 07:23
+.c-env-posix                      0  2026-12-07 07:23
+.c-env-private                    0  2026-12-07 07:23
+.c-env-random                     0  2026-12-07 07:23
+.c-env-sigpipe                    0  2026-12-07 07:23
+.c-env-tmp                        0  2026-12-07 07:23
+.c-env-utf8                       0  2026-12-07 07:23
+.c-match                          0  2026-12-07 07:30
+.c-matchraw                       0  2026-12-07 07:30
+.c-races                          0  2026-12-07 07:30
+.c-run                            0  2026-12-07 07:30
+.c-step3                          0  2026-12-07 07:30
+.c-step3c                         0  2026-12-07 07:30
+.c-threeway                       0  2026-12-07 07:30
+.job-done                         0  2026-12-07 07:17
+.joined                         513  2026-12-07 07:24
+builtins-run.jsonl              33M  2026-12-07 07:24
+builtins.jsonl                  32M  2026-12-07 07:30
+builtins.save                   93K  2026-12-07 07:17
+builtins.txt                   4.6K  2026-12-07 07:30
+central-runs.log                22K  2026-12-07 07:27
+central.log                     35K  2026-12-07 07:24
+central2.log                     36  2026-12-07 07:25
+central3.log                    51K  2026-12-07 07:26
+central4.log                    51K  2026-12-07 07:30
+drops.tsv                      168K  2026-12-06 11:25
+endmodes/                      1.3M  2026-12-07 07:04  122 files
+env/                            68M  2026-12-07 07:23  154 files
+large-scan.jsonl               6.9M  2026-12-06 11:25
+match/                         5.8M  2026-12-07 07:30  222 files
+match-raw.txt                  8.8K  2026-12-07 07:30
+match.txt                      8.3K  2026-12-07 07:30
+parse.txt                      4.4K  2026-12-06 11:25
+provenance-prep.tsv            1.7M  2026-12-06 19:24
+provenance.done                   0  2026-12-06 19:24
+q/                              33M  2026-12-07 07:24  7 files
+races/                           50  2026-12-07 07:30  1 files
+rep-end.log                     324  2026-12-07 07:04
+rep-env.log                    3.2K  2026-12-07 07:23
+run/                            80M  2026-12-07 07:24  7 files
+runreport-x.save                34K  2026-12-07 07:17
+runreport-x.txt                3.9K  2026-12-07 07:30
+runreport.save                  34K  2026-12-07 07:17
+runreport.txt                  3.3K  2026-12-07 07:30
+samples.jsonl                  4.9M  2026-12-06 11:17
+samples.tsv                    1.6M  2026-12-06 11:25
+step2/                          37M  2026-12-07 07:24  257 files
+step3/                          38M  2026-12-07 07:30  288 files
+step3-affects-shell/            18M  2026-12-07 07:30  288 files
+threeway.save                  2.3K  2026-12-07 07:17
+threeway.txt                    859  2026-12-07 07:30
