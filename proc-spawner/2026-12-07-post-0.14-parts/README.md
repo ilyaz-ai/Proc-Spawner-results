@@ -9,9 +9,10 @@ names), and `jobs.tar.xz`, each job's log and result line and the joining machin
 
 These are the first runs of Proc-Spawner's `main` after the merges of 2026-12-04 (decision D7, POSIX.1-2024 first;
 the runner's known issues X79 and X86: a run cannot change its own record, and sees `/home`, `/root` and `/tmp`
-empty), the runs that Proc-Spawner's `TODO.md`, part B, "The runner after X79 and X86", asks for.  Proc-Spawner's
-documents and its records are not yet made from them: they still name the collections
-[`../2026-12-01-post-0.14/`](../2026-12-01-post-0.14/) and [`../2026-12-02-posix-first/`](../2026-12-02-posix-first/).
+empty), the runs that Proc-Spawner's `TODO.md`, part B, "The runner after X79 and X86", asked for.  Since 2026-12-07
+Proc-Spawner's records of the corpus runs are made from them, and its documents count them (its commits `5807636` and
+after); they replace [`../2026-12-01-post-0.14/`](../2026-12-01-post-0.14/) and
+[`../2026-12-02-posix-first/`](../2026-12-02-posix-first/) there.
 
 The records have the form, and the reports compare them by the rules, that the README of
 [`../2026-11-17-post-0.12/`](../2026-11-17-post-0.12/README.md) describes, with the key `shellspawn` and the stand-ins
@@ -64,15 +65,16 @@ for every program a snippet calls, as in [`../2026-12-01-post-0.14/`](../2026-12
 
 ## The counts, in short
 
-The match over every environment (`match.txt`): 38,545 snippets alike in every environment; 5 where dash and bash
+The match over every environment, as the run made it (`match.txt`): 38,545 snippets alike in every environment; 5 where dash and bash
 agree and ShellSpawn does not; 1,902 where dash and bash differ in some or all environments; 13 timeouts; 38,545 + 5 +
 1,902 + 13 = 40,465.  Of the 1,907 where ShellSpawn is not as both shells: legalized by rulings 1,851, awaiting A12 0,
 chance 48, not legalized 8 (1 of them an open item of Proc-Spawner's TODO).  The base run alone (`runreport.txt`):
 ShellSpawn differs where dash and bash agree in 14 snippets, chance 0, messages worded as neither 60.
 
-Against [`../2026-12-02-posix-first/`](../2026-12-02-posix-first/) (as remade there: 38,545 alike, 1,821 legalized, 48
-chance, 38 not legalized, 13 timeouts) the totals are the same and the groups differ; the snippets behind the
-difference are not yet sorted out.
+Against [`../2026-12-02-posix-first/`](../2026-12-02-posix-first/) (as remade there after R3: 38,545 alike, 1,852 legalized,
+48 chance, 7 not legalized, 13 timeouts): every snippet that moved did so by timing, by chance, or by Proc-Spawner's
+known issue X106, fixed 2026-12-03, which these runs are the first to show; snippet by snippet in Proc-Spawner's
+`doc/large-subset/large-subset-environment.md`, section 11.
 
 ## Using it
 
@@ -82,8 +84,35 @@ after `perl Makefile.PL && make`) makes the reports again from the stored runs w
 themselves need root, the users `rc0` to `rc3`, and `/runcompare` (Proc-Spawner's `doc/test-pools.md`, section 0); to
 run them in parts on several machines: `doc/large-subset/tools/parts/` there.
 
+## Remade afterwards
+
+Reading these runs against those of 2026-12-02 found two things, both fixed in Proc-Spawner (commit `10d2242`):
+
+- **Its known issue X117**, a fault of the base run's report (`large-subset-runreport.pl`): an argument holding a
+  newline makes an empty line in the calls' log, and the report dropped it when that call was logged last in one
+  shell only, so `NB:738` (here and on 2026-12-02) and `NB:976` (here) counted as ShellSpawn as neither where it is as
+  bash.
+- **A race**, `NB:12523` (`find $DiskName … | sort … >> $TMPFILE`) in step 3's setup `control/s3`: `find`'s pattern
+  sees the file that `sort`'s redirection makes, or not (by hand, 100 runs each: dash 19 times, bash 13, ShellSpawn
+  never); a line of Proc-Spawner's list of known differences names it chance now.
+
+`make corpus-rereport` then made every report and record again from these runs with the fixed tools, without running
+a shell: the record of the base run's differences, of the variants and of the match changed by those two; every
+other record came out as in `records.tar.xz`, byte for byte, and so did the reports in `corpus-work/` but
+`builtins-differences` (the examples named in another order: Proc-Spawner's `large-subset-rereport.sh` now gives
+the builtins report `-order`, as the run did).  Proc-Spawner's records are the remade ones; `records.tar.xz` holds
+the records as the run wrote them.
+
+The count after that (Proc-Spawner's documents give it): the match 1,907 = 1,851 legalized + 49 chance + 7 not
+legalized; the base run: ShellSpawn as dash 967, as bash 132, as neither 153, known chance 0, 14 timeouts.
+
 ## Checked
 
 - The archive's SHA-256 sums: `SHA256SUMS`.
+- 2026-12-07: the archive unpacked into a fresh clone of Proc-Spawner's `main` (`d347924`), the records of
+  `records.tar.xz` put in place, `make corpus-rereport` (9 minutes): every record and every report came out as the
+  run made them but `large-subset-builtins-differences.tsv` (the same rows, other examples named, as above).
+- `match/q.ids` is the list of one part, not of the whole run (the parts were joined so); the match's logging runs
+  in `match/qbase` hold all 1,920 snippets it names.
 - Before packing: the reports from the parts' saves against the reports from the joined runs, 27 outputs, byte for
   byte (above).
